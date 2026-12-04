@@ -27,7 +27,7 @@ import gitHash from "~git-hash";
 
 import type * as NativeModule from "./native";
 
-const PLUGIN_VERSION = "0.1.2";
+const PLUGIN_VERSION = "0.1.3";
 
 // How long speaking transitions are debounced before being sent. Discord can
 // emit rapid toggles; coalescing keeps the protocol sparse.
@@ -498,6 +498,14 @@ export default definePlugin({
         // of a voice state update in some paths, and the store read is cheap.
         AUDIO_TOGGLE_SELF_MUTE: () => pushState(),
         AUDIO_TOGGLE_SELF_DEAF: () => pushState(),
+
+        // Profile changes (avatar, names, nick) update the user and member
+        // stores but never the voice state, so without these the tiles keep
+        // the old values until some unrelated voice event re-serializes.
+        // USER_UPDATE carries other users, CURRENT_USER_UPDATE self.
+        USER_UPDATE: () => pushState(),
+        CURRENT_USER_UPDATE: () => pushState(),
+        GUILD_MEMBER_UPDATE: () => pushState(),
 
         // Who is talking comes from the SpeakingStore diff (see its section);
         // the old AUDIO_START/STOP_SPEAKING dispatches no longer exist in the
